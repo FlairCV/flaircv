@@ -1,0 +1,13 @@
+# Copyright 2026 FlairCV Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# oapi-codegen configuration
+# Generates Echo-compatible handler interfaces and request/response types
+# from api/openapi.yaml.
+
+package: api
+output: internal/api/server.gen.go
+generate:
+  echo-server: true
+  models: true
+  embedded-spec: true

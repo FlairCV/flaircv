@@ -1,0 +1,19 @@
+{
+  "port": 8080,
+  "env": "development",
+
+  "frontend_url": "http://localhost:3000",
+  "cors_allowed_origin": "http://localhost:3000",
+
+  "smtp_host": "smtp.example.com",
+  "smtp_port": 587,
+  "smtp_user": "noreply@example.com",
+  "smtp_password": "your-smtp-password",
+  "smtp_from": "noreply@example.com",
+  "smtp_from_name": "FlairCV",
+  "smtp_encryption": "tls",
+  "smtp_enabled": true,
+
+  "anthropic_api_key": "",
+  "openai_api_key": ""
+}

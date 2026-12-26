@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/features/enterprise": ["./src/app/features/enterprise-stub.ts"]
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/**/*_enterprise.ts",
+    "src/**/*_enterprise.tsx",
+    "src/app/features/enterprise/**"
+  ]
+}

@@ -1,0 +1,108 @@
+# Copyright 2026 FlairCV Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GO_VERSION: "1.25"
+  NODE_VERSION: "20"
+
+jobs:
+  check-headers:
+    name: Check License Headers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check SPDX license headers
+        run: ./scripts/check-headers.sh
+
+  build-oss:
+    name: Build OSS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+
+      # The version comes from "packageManager" in package.json.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      # backend/internal/api/*.gen.go and packages/api-client/src/schema.d.ts
+      # are gitignored, so a fresh checkout does not compile without this.
+      - name: Generate API code
+        run: make generate-api
+
+      - name: Build Go (OSS)
+        run: make build-oss
+
+      - name: Test Go (OSS)
+        run: make test
+
+      - name: Build frontend (OSS)
+        run: VITE_EDITION=oss pnpm --filter @flaircv/web build
+
+      - name: Test frontend
+        run: pnpm turbo test
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+
+      # The version comes from "packageManager" in package.json.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # go vet needs backend/internal/api and the typecheck needs
+      # packages/api-client/src/schema.d.ts; both are gitignored codegen.
+      - name: Generate API code
+        run: make generate-api
+
+      - name: Go vet
+        working-directory: backend
+        run: go vet ./...
+
+      - name: Frontend typecheck
+        run: pnpm turbo typecheck

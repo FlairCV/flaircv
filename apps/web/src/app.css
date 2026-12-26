@@ -1,0 +1,190 @@
+/* Copyright 2026 FlairCV Contributors */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import "tailwindcss";
+
+/*
+ * The theme toggle sets .dark on <html>; without this remap, Tailwind v4's
+ * dark: variant follows the OS prefers-color-scheme instead, so a user whose
+ * OS and site themes disagree got dark: surfaces mixed with light-theme
+ * text colors (e.g. a dark green import card with near-black numbers).
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * FlairCV Design System — Premium Enterprise SaaS
+ * Direction: Sophistication & Trust — Zinc & Slate palette, layered depth, glassmorphism.
+ * Foundation: Zinc neutrals (surfaces), Slate (secondary text/icons).
+ * Accent: Deep saturated Indigo (#4f46e5) for primary actions.
+ * Typography: Inter / Geist Sans (UI), Playfair Display (CV document preview).
+ * Depth: Soft layered shadows with glassmorphism surfaces.
+ * Border radius: Soft modern system (0.75rem / xl standard).
+ */
+
+@theme {
+  /* ── Color palette — Zinc & Slate foundation, Indigo accent ── */
+  --color-background: #fafafa;
+  --color-foreground: #18181b;
+  --color-card: rgba(255, 255, 255, 0.80);
+  --color-card-foreground: #18181b;
+  --color-popover: rgba(255, 255, 255, 0.90);
+  --color-popover-foreground: #18181b;
+  /* Opaque card surface for modals/dialogs — must never show content behind. */
+  --color-card-solid: #ffffff;
+
+  /* Primary action — deep saturated Indigo */
+  --color-primary: #4f46e5;
+  --color-primary-foreground: #f8fafc;
+
+  /* Secondary — Zinc-based muted surfaces */
+  --color-secondary: #f4f4f5;
+  --color-secondary-foreground: #27272a;
+
+  /* Muted — subtle Zinc backgrounds */
+  --color-muted: #f4f4f5;
+  --color-muted-foreground: #71717a;
+
+  /* Accent — hover/active surfaces */
+  --color-accent: #f4f4f5;
+  --color-accent-foreground: #27272a;
+
+  /* Destructive */
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #f8fafc;
+
+  /* Borders — ultra-thin sophisticated dividers */
+  --color-border: rgba(161, 161, 170, 0.20);
+  --color-input: #d4d4d8;
+  --color-ring: #4f46e5;
+
+  /* Contrast hierarchy: foreground > secondary > muted > faint */
+  --color-faint: #a1a1aa;
+
+  /* AI accent — deep violet, visually distinct from Indigo primary */
+  --color-ai: #7c3aed;
+  --color-ai-foreground: #ffffff;
+  --color-ai-muted: #ede9fe;
+  --color-ai-border: #a78bfa;
+
+  /* Status colors */
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-info: #2563eb;
+
+  /* Sidebar — near-invisible neutral surface */
+  --color-sidebar-background: #f9f9f9;
+  --color-sidebar-foreground: #3f3f46;
+  --color-sidebar-border: rgba(161, 161, 170, 0.22);
+  --color-sidebar-accent: rgba(79, 70, 229, 0.10);
+  --color-sidebar-accent-foreground: #4338ca;
+  --color-sidebar-ring: #4f46e5;
+
+  /* ── Typography ── */
+  --font-sans: "Inter", "Geist Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+  --font-serif: "Playfair Display", "Georgia", "Times New Roman", serif;
+
+  /* ── Border radius — soft modern system (0.75rem standard) ── */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* ── Shadows — soft layered system ── */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.03);
+
+  /* ── Animation ── */
+  --ease-out-expo: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* ── Dark mode — applied via .dark class on <html> ── */
+.dark {
+  --color-background: #09090b;
+  --color-foreground: #fafafa;
+  --color-card: rgba(24, 24, 27, 0.80);
+  --color-card-foreground: #fafafa;
+  --color-popover: rgba(24, 24, 27, 0.90);
+  --color-popover-foreground: #fafafa;
+  --color-card-solid: #18181b;
+
+  --color-primary: #818cf8;
+  --color-primary-foreground: #1e1b4b;
+
+  --color-secondary: #27272a;
+  --color-secondary-foreground: #fafafa;
+
+  --color-muted: #27272a;
+  --color-muted-foreground: #a1a1aa;
+
+  --color-accent: #27272a;
+  --color-accent-foreground: #fafafa;
+
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #f8fafc;
+
+  --color-border: rgba(63, 63, 70, 0.50);
+  --color-input: #3f3f46;
+  --color-ring: #818cf8;
+
+  --color-faint: #71717a;
+
+  --color-ai: #c4b5fd;
+  --color-ai-foreground: #1e1b4b;
+  --color-ai-muted: rgba(167, 139, 250, 0.18);
+  --color-ai-border: #a78bfa;
+
+  --color-sidebar-background: #111318;
+  --color-sidebar-foreground: #cbd5e1;
+  --color-sidebar-border: rgba(51, 65, 85, 0.40);
+  --color-sidebar-accent: rgba(129, 140, 248, 0.12);
+  --color-sidebar-accent-foreground: #a5b4fc;
+  --color-sidebar-ring: #818cf8;
+}
+
+/* ── Base styles ── */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    /* Reserve the scrollbar space so pages whose height changes with tab
+       content (e.g. application CV / Cover letter) don't shift sideways. */
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+/* ── Glassmorphism utilities ── */
+@layer utilities {
+  .glass {
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+  }
+  .glass-subtle {
+    backdrop-filter: blur(8px) saturate(150%);
+    -webkit-backdrop-filter: blur(8px) saturate(150%);
+  }
+}
+
+/* ── Card highlight — subtle 1px top-border light catch ── */
+@layer components {
+  .card-highlight {
+    border-top-color: rgba(255, 255, 255, 0.60);
+  }
+  .dark .card-highlight {
+    border-top-color: rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* ── Skip-to-content link (WCAG 2.1 AA) ── */
+.skip-to-content {
+  @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground;
+}
+
+/* ── Fonts loaded via @import at top of file ── */

@@ -1,0 +1,151 @@
+# Copyright 2026 FlairCV Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# =============================================================================
+# Production-like local testing with a container build (OSS edition).
+#
+# Architecture:
+#   web (nginx:3000) --> backend (Go:8080) --> postgres (5432)
+#                           |
+#                           +--> doctools (Go:9090) --> pdftotext, antiword, chromium
+#
+# The web container serves the Vite-built SPA and reverse-proxies
+# /api and /webhooks to the backend. The backend runs migrations
+# automatically on startup (embedded in the binary). Document processing
+# (PDF text extraction, .doc import, PDF rendering) runs in the doctools
+# sidecar container.
+#
+# Usage:
+#   1. Start with the published images (FLAIRCV_VERSION picks another release):
+#        docker compose -f docker-compose.oss.yml up -d
+#      Or build from this source tree:
+#        docker compose -f docker-compose.oss.yml up -d --build
+#   2. Access the app at http://localhost:3000
+#   3. Tear down:
+#        docker compose -f docker-compose.oss.yml down -v
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Database
+  # ---------------------------------------------------------------------------
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: flaircv-oss-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: flaircv
+      POSTGRES_USER: cvsaasapp
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-flaircv}"
+    volumes:
+      - pgdata-oss:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cvsaasapp -d flaircv"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - flaircv-oss
+
+  # ---------------------------------------------------------------------------
+  # Document tools sidecar (pdftotext, antiword, headless Chromium)
+  # ---------------------------------------------------------------------------
+
+  doctools:
+    image: ghcr.io/flaircv/flaircv/doctools-oss:${FLAIRCV_VERSION:-1.0.18}
+    build:
+      context: ./tools/doctools
+      dockerfile: Dockerfile
+    container_name: flaircv-oss-doctools
+    restart: unless-stopped
+    environment:
+      PORT: "9090"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:9090/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - flaircv-oss
+
+  # ---------------------------------------------------------------------------
+  # Backend (Go API server)
+  # ---------------------------------------------------------------------------
+
+  backend:
+    image: ghcr.io/flaircv/flaircv/backend-oss:${FLAIRCV_VERSION:-1.0.18}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        EDITION: oss
+    container_name: flaircv-oss-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      doctools:
+        condition: service_healthy
+    volumes:
+      - flaircv-storage-oss:/data/storage
+    # Lets the backend reach a model server such as Ollama on this machine.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      FLAIRCV_PORT: "8080"
+      FLAIRCV_ENV: "production"
+      FLAIRCV_MODE: "api"
+      FLAIRCV_DATABASE_URL: "postgres://cvsaasapp:${POSTGRES_PASSWORD:-flaircv}@postgres:5432/flaircv?sslmode=disable"
+      FLAIRCV_JWT_SECRET: "${FLAIRCV_JWT_SECRET:-local-testing-jwt-secret-change-me-in-prod!!}"
+      FLAIRCV_JWT_ACCESS_TOKEN_TTL: "900"
+      FLAIRCV_JWT_REFRESH_TOKEN_TTL: "604800"
+      FLAIRCV_ENCRYPTION_MASTER_KEY: "${FLAIRCV_ENCRYPTION_MASTER_KEY:-local-test-key-change-in-prod!!!}"
+      FLAIRCV_FRONTEND_URL: "${FLAIRCV_FRONTEND_URL:-http://localhost:3000}"
+      FLAIRCV_CORS_ALLOWED_ORIGIN: "${FLAIRCV_CORS_ALLOWED_ORIGIN:-http://localhost:3000}"
+      FLAIRCV_STORAGE_BASE_PATH: "/data/storage"
+      FLAIRCV_TOOLS_URL: "http://doctools:9090"
+      FLAIRCV_INITIAL_ADMIN_EMAIL: "${FLAIRCV_INITIAL_ADMIN_EMAIL:-admin@local.local}"
+      FLAIRCV_INITIAL_ADMIN_PASSWORD: "${FLAIRCV_INITIAL_ADMIN_PASSWORD:-admin123}"
+      FLAIRCV_ANTHROPIC_API_KEY: "${FLAIRCV_ANTHROPIC_API_KEY:-}"
+      FLAIRCV_OPENAI_API_KEY: "${FLAIRCV_OPENAI_API_KEY:-}"
+      FLAIRCV_TEMPLATES_REPO_URL: "https://github.com/FlairCV/flaircv-templates-oss.git"
+      FLAIRCV_TEMPLATES_REPO_PATH: "/tmp/templates"
+      FLAIRCV_TEMPLATES_REPO_BRANCH: "main"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - flaircv-oss
+
+  # ---------------------------------------------------------------------------
+  # Web (nginx — SPA + reverse proxy to backend)
+  # ---------------------------------------------------------------------------
+
+  web:
+    image: ghcr.io/flaircv/flaircv/web-oss:${FLAIRCV_VERSION:-1.0.18}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile.oss
+    container_name: flaircv-oss-web
+    restart: unless-stopped
+    ports:
+      - "${FLAIRCV_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - flaircv-oss
+
+volumes:
+  pgdata-oss:
+  flaircv-storage-oss:
+
+networks:
+  flaircv-oss:
+    driver: bridge

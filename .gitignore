@@ -1,0 +1,67 @@
+# Copyright 2026 FlairCV Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Dependencies
+node_modules/
+.pnpm-store*/
+
+# Build outputs
+dist/
+build/
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go
+backend/vendor/
+backend/internal/api/*.gen.go
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Testing
+coverage/
+*.cover
+*.out
+
+# Docker
+docker-compose.override.yml
+
+# Turborepo
+.turbo/
+
+# Generated
+packages/api-client/src/schema.d.ts
+
+# Temp files
+tmp/
+temp/
+backend/data
+
+# Accidental local build output (was once committed by mistake)
+backend/server
+tools/doctools/server
+
+# TypeScript incremental build state
+*.tsbuildinfo
+

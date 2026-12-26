@@ -1,0 +1,27 @@
+# Copyright 2026 FlairCV Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Dependencies and tool caches — images install their own inside the build.
+# Also prevents COPY apps/... from clobbering container-installed node_modules
+# with host ones, and keeps unreadable container-created cache files (e.g.
+# root-owned node_modules/.vite) from breaking the build context.
+**/node_modules
+.pnpm-store*
+**/.vite
+**/.turbo
+**/.cache
+
+# Build outputs — produced inside the image, never taken from the host.
+**/dist
+bin
+
+# VCS, editor, and local state
+.git
+.github
+**/.DS_Store
+*.log
+
+# Local environment files — never bake secrets into an image.
+**/.env
+**/.env.*
+!**/.env.example
