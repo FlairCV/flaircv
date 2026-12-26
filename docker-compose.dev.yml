@@ -80,7 +80,7 @@ services:
   # ---------------------------------------------------------------------------
 
   cache-init:
-    image: golang:1.25-alpine
+    image: golang:1.27-alpine
     container_name: flaircv-dev-cache-init
     user: "0:0"
     volumes:
@@ -101,7 +101,7 @@ services:
     build:
       context: ./scripts
       dockerfile_inline: |
-        FROM golang:1.25-alpine
+        FROM golang:1.27-alpine
         RUN apk add --no-cache git
     container_name: flaircv-dev-backend
     working_dir: /app/backend
@@ -167,7 +167,7 @@ services:
   # ---------------------------------------------------------------------------
 
   node-install:
-    image: node:20-alpine
+    image: node:22-alpine
     container_name: flaircv-dev-node-install
     working_dir: /app
     user: "${UID:-1000}:${GID:-1000}"
@@ -196,7 +196,7 @@ services:
   # ---------------------------------------------------------------------------
 
   web:
-    image: node:20-alpine
+    image: node:22-alpine
     container_name: flaircv-dev-web
     working_dir: /app
     user: "${UID:-1000}:${GID:-1000}"

@@ -29,7 +29,7 @@ to set up the project, make a change and get it accepted.
 
 ### Prerequisites
 
-- Go 1.25+
+- Go 1.27+
 - Node.js 22.19+
 - pnpm 9+
 - Docker & Docker Compose

@@ -32,9 +32,9 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/chromedp/cdproto/cdp"
 	"github.com/chromedp/cdproto/emulation"
 	"github.com/chromedp/cdproto/page"
-	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
 	"github.com/coregx/gxpdf"
 	"github.com/fumiama/go-docx"
@@ -381,25 +381,22 @@ func renderPDF(html string) ([]byte, error) {
 		setTimeout(() => resolve(true), 5000);
 	})`
 
-	if err := chromedp.Run(browserCtx,
+	if err := chromedp.Do(browserCtx,
 		chromedp.Navigate("about:blank"),
-		chromedp.Evaluate(fmt.Sprintf(`document.open(); document.write(%s); document.close();`, string(jsHTML)), nil),
+		chromedp.Evaluate[chromedp.Void](fmt.Sprintf(`document.open(); document.write(%s); document.close();`, string(jsHTML))),
 		chromedp.Sleep(200*time.Millisecond),
-		chromedp.Evaluate(waitForImagesJS, nil, func(p *runtime.EvaluateParams) *runtime.EvaluateParams { return p.WithAwaitPromise(true) }),
-		chromedp.ActionFunc(func(ctx context.Context) error {
-			buf, _, err := page.PrintToPDF().
-				WithPrintBackground(true).
-				WithPreferCSSPageSize(true).
-				WithMarginTop(0).
-				WithMarginBottom(0).
-				WithMarginLeft(0).
-				WithMarginRight(0).
-				Do(ctx)
-			if err != nil {
-				return err
-			}
-			pdfBuf = buf
-			return nil
+		chromedp.Evaluate[chromedp.Void](waitForImagesJS, chromedp.EvalAwaitPromise),
+		chromedp.Func(func(ctx context.Context, t *chromedp.Target) error {
+			res, err := cdp.Call(ctx, t, page.PrintToPDF, page.PrintToPDFParams{
+				PrintBackground:   new(true),
+				PreferCSSPageSize: new(true),
+				MarginTop:         new(0.0),
+				MarginBottom:      new(0.0),
+				MarginLeft:        new(0.0),
+				MarginRight:       new(0.0),
+			})
+			pdfBuf = res.Data
+			return err
 		}),
 	); err != nil {
 		return nil, fmt.Errorf("chromedp PDF rendering failed: %w", err)
@@ -476,34 +473,29 @@ func captureScreenshot(html string, width, height int) ([]byte, error) {
 	jsHTMLBytes, _ := json.Marshal(html)
 	jsHTML := string(jsHTMLBytes)
 
-	if err := chromedp.Run(browserCtx,
+	if err := chromedp.Do(browserCtx,
 		chromedp.Navigate("about:blank"),
-		chromedp.ActionFunc(func(ctx context.Context) error {
-			return emulation.SetDeviceMetricsOverride(
-				int64(width),
-				int64(height),
-				1.0,
-				false,
-			).Do(ctx)
+		chromedp.Func(func(ctx context.Context, t *chromedp.Target) error {
+			_, err := cdp.Call(ctx, t, emulation.SetDeviceMetricsOverride, emulation.SetDeviceMetricsOverrideParams{
+				Width:             int64(width),
+				Height:            int64(height),
+				DeviceScaleFactor: 1.0,
+			})
+			return err
 		}),
-		chromedp.Evaluate(fmt.Sprintf(`document.open(); document.write(%s); document.close();`, jsHTML), nil),
+		chromedp.Evaluate[chromedp.Void](fmt.Sprintf(`document.open(); document.write(%s); document.close();`, jsHTML)),
 		chromedp.Sleep(500*time.Millisecond),
-		chromedp.ActionFunc(func(ctx context.Context) error {
-			buf, err := page.CaptureScreenshot().
-				WithFormat(page.CaptureScreenshotFormatPng).
-				WithClip(&page.Viewport{
-					X:      0,
-					Y:      0,
+		chromedp.Func(func(ctx context.Context, t *chromedp.Target) error {
+			res, err := cdp.Call(ctx, t, page.CaptureScreenshot, page.CaptureScreenshotParams{
+				Format: page.CaptureScreenshotFormatPng,
+				Clip: &page.Viewport{
 					Width:  float64(width),
 					Height: float64(height),
 					Scale:  1,
-				}).
-				Do(ctx)
-			if err != nil {
-				return err
-			}
-			screenshotBuf = buf
-			return nil
+				},
+			})
+			screenshotBuf = res.Data
+			return err
 		}),
 	); err != nil {
 		return nil, fmt.Errorf("chromedp screenshot failed: %w", err)
@@ -556,7 +548,7 @@ func probeChrome() bool {
 	browserCtx, browserCancel := chromedp.NewContext(allocCtx)
 	defer browserCancel()
 
-	if err := chromedp.Run(browserCtx); err != nil {
+	if err := chromedp.Do(browserCtx); err != nil {
 		slog.Warn("Chrome not available — PDF rendering and screenshots will be retried on the next request",
 			slog.String("error", err.Error()),
 		)

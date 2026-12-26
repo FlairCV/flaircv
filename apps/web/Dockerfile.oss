@@ -11,7 +11,7 @@
 # Stage 1: Build the web app (OSS edition)
 # ============================================================
 # The output is static files, so build once on the build machine.
-FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
 
 ARG VERSION=dev
 

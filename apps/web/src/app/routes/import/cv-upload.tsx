@@ -8,12 +8,10 @@ import {
   Briefcase,
   CheckCircle2,
   FileText,
-  Github,
   Globe,
   GraduationCap,
   Info,
   LayoutList,
-  Linkedin,
   Loader2,
   ShieldAlert,
   Sparkles,
@@ -21,6 +19,7 @@ import {
   Upload,
   Wrench,
 } from 'lucide-react';
+import { Github, Linkedin } from '@/components/brand-icons';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useUploadCV, useCVImport, useConfirmCVImport, useCancelCVImport } from '@/app/features/cv-import';

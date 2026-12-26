@@ -7,7 +7,7 @@
 # ============================================================
 # Stage 1: Build Go binary
 # ============================================================
-FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS builder
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -26,7 +26,7 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -ldflags="-s -w" -o
 # ============================================================
 # Stage 2: Production image with runtime tools
 # ============================================================
-FROM alpine:3.21
+FROM alpine:3.25
 
 # Runtime dependencies:
 #   - poppler-utils: pdftotext for PDF text extraction

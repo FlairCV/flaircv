@@ -14,7 +14,7 @@
 # Stage 1: Build Go backend
 # ============================================================
 # Runs on the build machine and cross-compiles, so no emulation is needed here.
-FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS go-builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS go-builder
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -60,7 +60,7 @@ RUN export CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH && \
 # ============================================================
 # Stage 2: Production image
 # ============================================================
-FROM alpine:3.21
+FROM alpine:3.25
 
 # Install runtime dependencies:
 #   - git: git-backed template management (enterprise)
