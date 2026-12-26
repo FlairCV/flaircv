@@ -26,7 +26,7 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -ldflags="-s -w" -o
 # ============================================================
 # Stage 2: Production image with runtime tools
 # ============================================================
-FROM alpine:3.21
+FROM alpine:3.25
 
 # Runtime dependencies:
 #   - poppler-utils: pdftotext for PDF text extraction
