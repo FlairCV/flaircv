@@ -30,7 +30,7 @@ to set up the project, make a change and get it accepted.
 ### Prerequisites
 
 - Go 1.25+
-- Node.js 20+
+- Node.js 22.19+
 - pnpm 9+
 - Docker & Docker Compose
 - PostgreSQL 17 (or use Docker)
