@@ -20,7 +20,7 @@ var (
 	// Version is the semantic version (e.g. "1.2.0"). The literal is the
 	// code version: scripts/release-build.sh rewrites it, so keep it a plain
 	// string on its own line.
-	Version = "1.0.18"
+	Version = "1.0.19"
 
 	// Commit is the short git SHA of the build.
 	Commit = "unknown"
