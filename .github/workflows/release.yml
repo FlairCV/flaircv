@@ -27,7 +27,7 @@ jobs:
       packages: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # For the few arm64 steps that cannot be cross-compiled.
       - name: Set up QEMU
