@@ -5,8 +5,10 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"net/url"
 
 	"github.com/flaircv/flaircv/backend/internal/ai"
@@ -332,7 +334,7 @@ func (s *AIProviderService) ValidateAIProvider(ctx context.Context, userID uuid.
 			slog.String("provider", string(provider)),
 			slog.String("error", err.Error()),
 		)
-		return fmt.Errorf("%w: API key validation failed — check that the key is correct and has sufficient permissions", domain.ErrValidation)
+		return fmt.Errorf("%w: %s", domain.ErrValidation, keyValidationFailure(err))
 	}
 
 	slog.Info("AI provider key validated",
@@ -484,4 +486,21 @@ func maskAPIKey(key string) string {
 		return "***"
 	}
 	return key[:3] + "..." + key[len(key)-4:]
+}
+
+// keyValidationFailure tells apart a server that never answered from one that
+// refused the request, so the advice points at the setting that is wrong.
+func keyValidationFailure(err error) string {
+	var pe *ai.ProviderError
+	if errors.As(err, &pe) {
+		switch pe.Status {
+		case 0:
+			return "could not reach the AI provider — check the endpoint URL and that the server is running"
+		case http.StatusUnauthorized, http.StatusForbidden:
+			return "API key validation failed — check that the key is correct and has sufficient permissions"
+		default:
+			return fmt.Sprintf("the AI provider answered HTTP %d — check the endpoint URL, model and key", pe.Status)
+		}
+	}
+	return "API key validation failed — check that the key is correct and has sufficient permissions"
 }

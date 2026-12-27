@@ -20,6 +20,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { Github, Linkedin } from '@/components/brand-icons';
+import { AIConsentStatement } from '@/app/features/cv-import/consent-statement';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useUploadCV, useCVImport, useConfirmCVImport, useCancelCVImport } from '@/app/features/cv-import';
@@ -906,20 +907,7 @@ export function CvUploadPage() {
                       If you prefer not to send any data to the AI, you can
                       skip the import and enter your information manually.
                     </p>
-                    <p>
-                      By proceeding, you acknowledge and consent to the
-                      remaining CV content being transmitted to the configured
-                      AI provider in accordance with our{' '}
-                      <a
-                        href="/legal/privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-primary underline underline-offset-2 hover:text-primary/80"
-                      >
-                        Privacy Policy
-                      </a>
-                      .
-                    </p>
+                    <AIConsentStatement />
                   </div>
                 </Dialog.Description>
               </div>
