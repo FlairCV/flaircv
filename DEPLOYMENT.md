@@ -77,8 +77,9 @@ be built with `--push`.
 `--registry` defaults to `ghcr.io` and `--repo` to `flaircv/flaircv`.
 Each image gets a single tag of the form
 `<registry>/<repo>/<app>-oss:<VERSION>`, for example
-`ghcr.io/flaircv/flaircv/backend-oss:1.0.0`. No `MAJOR.MINOR`, `MAJOR` or
-`latest` tags are created.
+`ghcr.io/flaircv/flaircv/backend-oss:1.0.0`. No `MAJOR.MINOR` or `MAJOR` tags
+are created. The release workflow also points `latest` at every release that is
+not a pre-release; the script itself does not.
 
 ### Make target
 
