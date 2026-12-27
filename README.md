@@ -130,8 +130,8 @@ requests are handled.
 
 ## Hosted version
 
-This repository is the self-hosted Community edition. A hosted version of
-FlairCV is offered separately.
+This repository is the self-hosted Community edition. A hosted version
+might follow later.
 
 ## Use of AI in development
 
