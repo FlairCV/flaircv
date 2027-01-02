@@ -3,8 +3,8 @@ module github.com/flaircv/flaircv/tools/doctools
 go 1.27.0
 
 require (
-	github.com/chromedp/cdproto v0.162.6
-	github.com/chromedp/chromedp v0.24.8
+	github.com/chromedp/cdproto v0.162.7
+	github.com/chromedp/chromedp v0.25.0
 	github.com/coregx/gxpdf v0.10.0
 	github.com/fumiama/go-docx v0.0.0-20250506085032-0c30fd09304b
 )
